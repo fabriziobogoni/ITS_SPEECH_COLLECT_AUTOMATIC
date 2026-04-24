@@ -1,7 +1,10 @@
 /* Defines  ----------------------------------------------------------*/
 #define SENSOR_SAMPLES 1024  //buffer size
 #define AXIS 1               //microphone is 1 axis
-#define DOWNSAMPLE 16         //microphone as a very high data rate, we downsample it
+#define DOWNSAMPLE 8         //microphone as a very high data rate, we downsample it
+#define SOUND_MEAN 250         //microphone as a very high data rate, we downsample it
+#define SOUND_PEAK 75         //microphone as a very high data rate, we downsample it
+
 /* Prototypes ----------------------------------------------------------*/
 void get_microphone_data();  //function to collect buffer of sound
 /* Global variables ----------------------------------------------------------*/
@@ -33,7 +36,7 @@ void get_microphone_data() {
 
 	switch (rstate) {
 		case 0:
-			if (temp > 360 || temp < 340) {
+			if ((temp > (SOUND_MEAN + SOUND_PEAK)) || (temp < (SOUND_MEAN - SOUND_PEAK))) {
 				//Serial.println(temp);
 				if (++rebcount>3){
 					rstate = 1;
@@ -47,6 +50,7 @@ void get_microphone_data() {
 
 		case 1:
 			//while the buffer is not full
+				digitalWrite(D7, HIGH);
 			if (neai_ptr < SENSOR_SAMPLES) {
 				//we only get a value every DOWNSAMPLE (32 in this case)
 				if (sub > DOWNSAMPLE) {
@@ -64,6 +68,7 @@ void get_microphone_data() {
 				}
 				sub++;
 			} else {
+					digitalWrite(D7, LOW);
 				rstate = 0;
 				digitalWrite(LED_BUILTIN, LOW);
 				//print the buffer values to send them via serial
